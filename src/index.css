@@ -1,0 +1,292 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: #F8F2EA;
+  --color-cream: #F0E8DE;
+  --color-ink: #1B2127;
+  --color-light: #ACAFB2;
+  --color-mid: #808590;
+  --color-mint: #9BC0B4;
+  --color-muted: #686D77;
+  --color-navy: #303643;
+  --color-pale: #D8D9DA;
+  --color-red: #EE2824;
+  --color-red-deep: #B42318;
+  --color-red-tint: #FDEDEC;
+  --color-slate: #555C6A;
+  --color-white: #FFFFFF;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+/* ===== Animações globais ===== */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0.4;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes readerEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pillPop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 16px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+/* backwards impede que o transform fique preso e quebre modais position: fixed */
+.animate-page-enter {
+  animation: pageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-card-enter {
+  animation: cardEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-backdrop-in {
+  animation: backdropIn 200ms ease-out backwards;
+}
+
+.animate-sheet-up {
+  animation: sheetUp 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (min-width: 640px) {
+  .animate-sheet-up {
+    animation: modalPop 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+.animate-reader-enter {
+  animation: readerEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-pill-pop {
+  animation: pillPop 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-toast-in {
+  animation: toastIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Micro-interação tátil para botões e cards */
+.btn-press {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.card-lift {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+}
+
+@media (hover: hover) {
+  .card-lift:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+.card-lift:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-card-enter,
+  .animate-backdrop-in,
+  .animate-sheet-up,
+  .animate-reader-enter,
+  .animate-pill-pop,
+  .animate-toast-in {
+    animation: none !important;
+  }
+  .btn-press,
+  .card-lift {
+    transition: none !important;
+  }
+}
+
+/* Range slider minimalista */
+input[type='range'].reader-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-pale);
+  outline: none;
+}
+
+input[type='range'].reader-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--color-navy);
+  border: 3px solid var(--color-white);
+  box-shadow: 0 2px 6px rgba(27, 33, 39, 0.25);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+input[type='range'].reader-slider::-webkit-slider-thumb:active {
+  transform: scale(1.16);
+}
+
+input[type='range'].reader-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--color-navy);
+  border: 3px solid var(--color-white);
+  box-shadow: 0 2px 6px rgba(27, 33, 39, 0.25);
+  cursor: pointer;
+}
+
+/* Esconde scrollbar nas listas horizontais */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Espaçamentos seguros que SOMAM ao padding base */
+.safe-top {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+}
+
+.safe-top-lg {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 2rem);
+}
+
+.safe-top-hud {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1rem);
+}
+
+.safe-bottom-bar {
+  padding-bottom: max(0.625rem, env(safe-area-inset-bottom, 0px));
+}
+
+.safe-bottom-sheet {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+}
+
+.safe-bottom-hud {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+}
+
+.safe-bottom-page {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.5rem);
+}
+
+@media (min-width: 768px) {
+  .safe-top,
+  .safe-top-lg {
+    padding-top: 2.5rem;
+  }
+
+  .safe-bottom-page {
+    padding-bottom: 3rem;
+  }
+}
