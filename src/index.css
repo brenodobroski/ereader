@@ -123,6 +123,25 @@
   }
 }
 
+@keyframes bookFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes loadingSweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(260%, 0, 0);
+  }
+}
+
 /* backwards impede que o transform fique preso e quebre modais position: fixed */
 .animate-page-enter {
   animation: pageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -156,6 +175,14 @@
 
 .animate-toast-in {
   animation: toastIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-book-float {
+  animation: bookFloat 2.4s ease-in-out infinite;
+}
+
+.animate-loading-sweep {
+  animation: loadingSweep 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 /* Micro-interação tátil para botões e cards */
@@ -196,7 +223,9 @@
   .animate-sheet-up,
   .animate-reader-enter,
   .animate-pill-pop,
-  .animate-toast-in {
+  .animate-toast-in,
+  .animate-book-float,
+  .animate-loading-sweep {
     animation: none !important;
   }
   .btn-press,

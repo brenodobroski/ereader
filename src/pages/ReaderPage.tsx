@@ -846,6 +846,18 @@ export function ReaderPage({
     return () => window.removeEventListener('keydown', handleKey);
   }, [hudOpen, settingsOpen, onClose, commitPageTurn]);
 
+  // Botão Voltar do Android dentro do leitor
+  useEffect(() => {
+    const handleBack = (e: Event) => {
+      e.preventDefault();
+      if (settingsOpen) setSettingsOpen(false);
+      else if (hudOpen) setHudOpen(false);
+      else onClose();
+    };
+    window.addEventListener('estante:back', handleBack);
+    return () => window.removeEventListener('estante:back', handleBack);
+  }, [settingsOpen, hudOpen, onClose]);
+
   const handleSliderCommit = (value: number) => {
     const epubBook = bookRef.current;
     const rendition = renditionRef.current;

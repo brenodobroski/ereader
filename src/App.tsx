@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import type { Session } from '@supabase/supabase-js';
-import { Loader2, WifiOff } from 'lucide-react';
+import { WifiOff } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
+import { LoadingScreen } from './components/LoadingScreen';
 import { useInstallPrompt } from './hooks/useInstallPrompt';
 import {
   applyProfileToAllBooksInDb,
@@ -95,12 +98,71 @@ export default function App() {
   const pendingProgressRef = useRef<PendingProgressMap>({});
   const userIdRef = useRef<string | null>(null);
 
+  // Refs sincronizados para o listener nativo do botão Voltar do Android
+  const activePageRef = useRef<PageRoute>(activePage);
+  const libraryFolderIdRef = useRef<string | null>(libraryFolderId);
+  const sessionRef = useRef<Session | null>(session);
+  const lastBackPressRef = useRef<number>(0);
+
+  activePageRef.current = activePage;
+  libraryFolderIdRef.current = libraryFolderId;
+  sessionRef.current = session;
+
   const notify = useCallback((message: string) => {
     setToast(message);
     window.setTimeout(() => {
       setToast((curr) => (curr === message ? null : curr));
     }, 2800);
   }, []);
+
+  // Intercepta o botão/gesto Voltar do Android para navegar dentro do app
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+
+    let active = true;
+    let handle: { remove: () => Promise<void> } | null = null;
+
+    void CapApp.addListener('backButton', () => {
+      const backEvent = new CustomEvent('estante:back', { cancelable: true });
+      window.dispatchEvent(backEvent);
+      if (backEvent.defaultPrevented) return;
+
+      if (sessionRef.current) {
+        if (
+          activePageRef.current === 'library' &&
+          libraryFolderIdRef.current !== null
+        ) {
+          setLibraryFolderId(null);
+          return;
+        }
+        if (activePageRef.current !== 'home') {
+          setActivePage('home');
+          return;
+        }
+      }
+
+      const now = Date.now();
+      if (now - lastBackPressRef.current < 2000) {
+        void CapApp.exitApp();
+      } else {
+        lastBackPressRef.current = now;
+        notify('Toque em voltar novamente para sair');
+      }
+    }).then((listener) => {
+      if (!active) {
+        void listener.remove();
+      } else {
+        handle = listener;
+      }
+    });
+
+    return () => {
+      active = false;
+      if (handle) {
+        void handle.remove();
+      }
+    };
+  }, [notify]);
 
   const revokeBlobCover = useCallback((bookId: string) => {
     const existing = blobCoverUrlsRef.current.get(bookId);
@@ -702,12 +764,9 @@ export default function App() {
 
   if (!authReady || (session && dataLoading)) {
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-3 bg-brand-bg px-6 text-brand-ink">
-        <Loader2 className="h-6 w-6 animate-spin text-brand-navy" />
-        <p className="text-sm text-brand-muted">
-          {authReady ? 'Carregando sua estante...' : 'Conectando...'}
-        </p>
-      </div>
+      <LoadingScreen
+        message={authReady ? 'Carregando sua estante...' : 'Conectando...'}
+      />
     );
   }
 

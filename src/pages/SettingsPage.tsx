@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -72,6 +72,21 @@ export function SettingsPage({
     extractStyle(defaultProfile)
   );
   const [showInstallTip, setShowInstallTip] = useState(false);
+
+  // Botão Voltar do Android volta da sub-tela Perfis de Leitura para Configurações
+  useEffect(() => {
+    const handleBack = (e: Event) => {
+      if (view === 'profiles') {
+        e.preventDefault();
+        setView('menu');
+      } else if (showInstallTip) {
+        e.preventDefault();
+        setShowInstallTip(false);
+      }
+    };
+    window.addEventListener('estante:back', handleBack);
+    return () => window.removeEventListener('estante:back', handleBack);
+  }, [view, showInstallTip]);
 
   const selectProfileToEdit = (profile: ReadingProfile) => {
     setIsCreatingNew(false);

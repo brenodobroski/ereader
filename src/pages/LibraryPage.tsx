@@ -89,6 +89,37 @@ export function LibraryPage({
     }
   }, [openFolderId, activeFolder, onChangeOpenFolder]);
 
+  // Botão Voltar do Android fecha modais abertos e depois sai da pasta
+  useEffect(() => {
+    const handleBack = (e: Event) => {
+      if (actionBookId) {
+        e.preventDefault();
+        setActionBookId(null);
+      } else if (actionFolderId) {
+        e.preventDefault();
+        setActionFolderId(null);
+      } else if (createFolderOpen) {
+        e.preventDefault();
+        setCreateFolderOpen(false);
+      } else if (importOpen) {
+        e.preventDefault();
+        setImportOpen(false);
+      } else if (openFolderId) {
+        e.preventDefault();
+        onChangeOpenFolder(null);
+      }
+    };
+    window.addEventListener('estante:back', handleBack);
+    return () => window.removeEventListener('estante:back', handleBack);
+  }, [
+    actionBookId,
+    actionFolderId,
+    createFolderOpen,
+    importOpen,
+    openFolderId,
+    onChangeOpenFolder,
+  ]);
+
   const folderIdSet = useMemo(() => new Set(folders.map((f) => f.id)), [folders]);
 
   const booksByFolder = useMemo(() => {
