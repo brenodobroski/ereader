@@ -11,7 +11,7 @@ if src_path is None:
     raise FileNotFoundError(
         "Nenhuma imagem de icone encontrada. Verifique se existe public/icon-512.png ou assets/icon-only.png."
     )
-    
+
 BG_HEX = "#FFFFFF"
 BG_RGBA = (255, 255, 255, 255)
 RES_DIR = Path("android/app/src/main/res")
@@ -20,7 +20,12 @@ RESAMPLE = getattr(Image, "Resampling", Image).LANCZOS
 src = Image.open(src_path).convert("RGBA")
 
 
-def fit_on_canvas(img: Image.Image, canvas_size: int, content_ratio: float, bg_color: tuple[int, int, int, int]) -> Image.Image:
+def fit_on_canvas(
+    img: Image.Image,
+    canvas_size: int,
+    content_ratio: float,
+    bg_color: tuple[int, int, int, int],
+) -> Image.Image:
     canvas = Image.new("RGBA", (canvas_size, canvas_size), bg_color)
     target = max(1, int(round(canvas_size * content_ratio)))
     copy = img.copy()
@@ -56,7 +61,7 @@ for density in legacy_sizes:
             if webp.exists():
                 webp.unlink()
 
-# Gera icones legados (quadrado e redondo)
+# Gera icones legados (quadrado e redondo) com fundo branco
 for density, size in legacy_sizes.items():
     out = RES_DIR / f"mipmap-{density}"
     out.mkdir(parents=True, exist_ok=True)
@@ -79,7 +84,7 @@ for density, size in adaptive_sizes.items():
     fg = fit_on_canvas(src, size, 0.66, (0, 0, 0, 0))
     fg.save(out / "ic_launcher_foreground.png", "PNG")
 
-# Cor de fundo exclusiva (evita conflito com colors.xml ou ic_launcher_background.xml existentes)
+# Cor de fundo branca para o icone adaptativo
 values_dir = RES_DIR / "values"
 values_dir.mkdir(parents=True, exist_ok=True)
 (values_dir / "estante_icon_background.xml").write_text(
@@ -103,4 +108,4 @@ adaptive_xml = (
 (anydpi_dir / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
 (anydpi_dir / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
 
-print(f"Icones Android gerados com sucesso a partir de: {src_path}")
+print(f"Icones Android gerados com fundo branco a partir de: {src_path}")
