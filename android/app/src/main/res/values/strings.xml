@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Estante Virtual</string>
+    <string name="title_activity_main">Estante Virtual</string>
+    <string name="package_name">com.brenodobroski.estantevirtual</string>
+    <string name="custom_url_scheme">com.brenodobroski.estantevirtual</string>
+</resources>
