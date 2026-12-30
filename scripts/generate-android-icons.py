@@ -11,9 +11,9 @@ if src_path is None:
     raise FileNotFoundError(
         "Nenhuma imagem de icone encontrada. Verifique se existe public/icon-512.png ou assets/icon-only.png."
     )
-
-BG_HEX = "#F8F2EA"
-BG_RGBA = (248, 242, 234, 255)
+    
+BG_HEX = "#FFFFFF"
+BG_RGBA = (255, 255, 255, 255)
 RES_DIR = Path("android/app/src/main/res")
 RESAMPLE = getattr(Image, "Resampling", Image).LANCZOS
 
