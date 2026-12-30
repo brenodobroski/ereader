@@ -38,6 +38,14 @@ jobs:
       - name: Sincronizar projeto Android (Capacitor)
         run: npx cap sync android
 
+      - name: Gerar ícones do app Android
+        run: |
+          if ! python3 -c "import PIL" 2>/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq python3-pil
+          fi
+          python3 scripts/generate-android-icons.py
+
       - name: Compilar APK de debug
         working-directory: android
         run: |
